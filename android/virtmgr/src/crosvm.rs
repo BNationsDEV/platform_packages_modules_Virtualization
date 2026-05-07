@@ -823,7 +823,19 @@ impl CrosvmCommand {
                 gpu_args.push(format!("pci-address={a}"));
             }
             if let Some(f) = &config.rendererFeatures {
-                gpu_args.push(format!("renderer-features={f}"));
+                let mut renderer_features = f.clone();
+                if renderer_features.contains("PixelAVFUdmabuf:enabled") {
+                    renderer_features = renderer_features
+                        .split(',')
+                        .filter(|feature| *feature != "PixelAVFUdmabuf:enabled")
+                        .collect::<Vec<_>>()
+                        .join(",");
+                    gpu_args.push("external-blob=true".to_string());
+                    gpu_args.push("udmabuf=true".to_string());
+                }
+                if !renderer_features.is_empty() {
+                    gpu_args.push(format!("renderer-features={renderer_features}"));
+                }
             }
             if config.rendererUseEgl {
                 gpu_args.push("egl=true".to_string());

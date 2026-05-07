@@ -352,15 +352,21 @@ class VmLauncherService : Service() {
         handler!!.post(r)
     }
 
+    private fun isSdcardTestFlagEnabled(name: String): Boolean {
+        return Build.isDebuggable() &&
+            Files.exists(ImageArchive.getSdcardPathForTesting().resolve(name))
+    }
+
     private fun isGfxstreamEnabled(): Boolean {
-        if (
-            Build.isDebuggable() &&
-                Files.exists(ImageArchive.getSdcardPathForTesting().resolve("gfxstream"))
-        ) {
+        if (isSdcardTestFlagEnabled("gfxstream")) {
             return true
         }
         return GraphicsManager.getInstance(this).accelerationType ==
             GraphicsManager.AccelerationType.Gfxstream
+    }
+
+    private fun isGfxstreamProbeModeEnabled(): Boolean {
+        return isSdcardTestFlagEnabled("gfxstream_probe")
     }
 
     private fun overrideConfigIfNecessary(
@@ -371,6 +377,9 @@ class VmLauncherService : Service() {
         // TODO: use resources to check if gfxstream is supported.
         if (isGfxstreamEnabled()) {
             builder.addParam("gfxstream_enabled")
+            if (isGfxstreamProbeModeEnabled()) {
+                builder.addParam("gfxstream_probe")
+            }
             builder.setGpuConfig(
                 VirtualMachineCustomImageConfig.GpuConfig.Builder()
                     .setBackend("gfxstream")
@@ -380,7 +389,7 @@ class VmLauncherService : Service() {
                     .setRendererUseSurfaceless(true)
                     .setRendererUseVulkan(true)
                     .setContextTypes(arrayOf<String>("gfxstream-vulkan", "gfxstream-composer"))
-                    .setRendererFeatures("VulkanDisableCoherentMemoryAndEmulate:enabled")
+                    .setRendererFeatures("VulkanDisableCoherentMemoryAndEmulate:enabled,PixelAVFUdmabuf:enabled")
                     .build()
             )
             changed = true

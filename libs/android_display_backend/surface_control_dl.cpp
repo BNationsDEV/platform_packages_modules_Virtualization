@@ -49,6 +49,11 @@ bool SurfaceControl::LoadFunctions() {
     LOAD_FUNCTION(lib, ASurfaceControl_release);
     LOAD_FUNCTION(lib, ASurfaceTransaction_create);
     LOAD_FUNCTION(lib, ASurfaceTransaction_setBuffer);
+    LOAD_FUNCTION(lib, ASurfaceTransaction_setVisibility);
+    ASurfaceTransaction_setBufferWithRelease_ =
+            reinterpret_cast<pASurfaceTransaction_setBufferWithRelease>(
+                    dlsym(lib, "ASurfaceTransaction_setBufferWithRelease"));
+    LOAD_FUNCTION(lib, ASurfaceTransaction_setZOrder);
     LOAD_FUNCTION(lib, ASurfaceTransaction_apply);
     LOAD_FUNCTION(lib, ASurfaceTransaction_delete);
 
@@ -64,6 +69,10 @@ void SurfaceControl::ASurfaceControl_release(ASurfaceControl* surface_control) {
     ASurfaceControl_release_(surface_control);
 }
 
+bool SurfaceControl::HasBufferWithRelease() const {
+    return ASurfaceTransaction_setBufferWithRelease_ != nullptr;
+}
+
 ASurfaceTransaction* SurfaceControl::ASurfaceTransaction_create() {
     return ASurfaceTransaction_create_();
 }
@@ -73,6 +82,25 @@ void SurfaceControl::ASurfaceTransaction_setBuffer(ASurfaceTransaction* transact
                                                    AHardwareBuffer* buffer,
                                                    int32_t acquire_fence_fd) {
     ASurfaceTransaction_setBuffer_(transaction, surface_control, buffer, acquire_fence_fd);
+}
+
+void SurfaceControl::ASurfaceTransaction_setBufferWithRelease(
+        ASurfaceTransaction* transaction, ASurfaceControl* surface_control, AHardwareBuffer* buffer,
+        int32_t acquire_fence_fd, void* context, ASurfaceTransaction_OnBufferRelease func) {
+    ASurfaceTransaction_setBufferWithRelease_(transaction, surface_control, buffer, acquire_fence_fd,
+                                              context, func);
+}
+
+void SurfaceControl::ASurfaceTransaction_setVisibility(
+        ASurfaceTransaction* transaction, ASurfaceControl* surface_control,
+        enum ASurfaceTransactionVisibility visibility) {
+    ASurfaceTransaction_setVisibility_(transaction, surface_control, visibility);
+}
+
+void SurfaceControl::ASurfaceTransaction_setZOrder(ASurfaceTransaction* transaction,
+                                                   ASurfaceControl* surface_control,
+                                                   int32_t z_order) {
+    ASurfaceTransaction_setZOrder_(transaction, surface_control, z_order);
 }
 
 void SurfaceControl::ASurfaceTransaction_apply(ASurfaceTransaction* transaction) {

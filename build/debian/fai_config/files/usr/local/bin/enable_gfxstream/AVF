@@ -3,10 +3,8 @@ cat << EOF > /home/droid/weston.env
 MESA_LOADER_DRIVER_OVERRIDE=zink
 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/gfxstream_vk_icd.json
 MESA_VK_WSI_DEBUG=sw,linear
+XWAYLAND_NO_GLAMOR=1
 EOF
-sudo systemd-run --collect -E XDG_SESSION_TYPE=wayland --uid=1000 -p PAMName=login -p TTYPath=/dev/tty7 sleep 1d
-(sleep 3s; systemctl --user start weston)& disown
-export DISPLAY=:0
 export MESA_LOADER_DRIVER_OVERRIDE=zink
 
 unset LIBGL_ALWAYS_SOFTWARE
@@ -17,3 +15,12 @@ export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/gfxstream_vk_icd.json
 export MESA_VK_WSI_DEBUG=sw,linear
 export XWAYLAND_NO_GLAMOR=1
 export LIBGL_KOPPER_DRI2=1
+
+if grep -q -w "gfxstream_probe" /proc/cmdline; then
+  echo "Gfxstream probe mode: skipping Weston autostart."
+  return 0 2>/dev/null || exit 0
+fi
+
+sudo systemd-run --collect -E XDG_SESSION_TYPE=wayland --uid=1000 -p PAMName=login -p TTYPath=/dev/tty7 sleep 1d
+(sleep 3s; systemctl --user start weston)& disown
+export DISPLAY=:0

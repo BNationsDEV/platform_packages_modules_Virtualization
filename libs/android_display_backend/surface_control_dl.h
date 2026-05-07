@@ -32,9 +32,20 @@ public:
                                                       const char* debug_name);
     void ASurfaceControl_release(ASurfaceControl* surface_control);
     ASurfaceTransaction* ASurfaceTransaction_create();
+    bool HasBufferWithRelease() const;
     void ASurfaceTransaction_setBuffer(ASurfaceTransaction* transaction,
                                        ASurfaceControl* surface_control, AHardwareBuffer* buffer,
                                        int32_t acquire_fence_fd);
+    void ASurfaceTransaction_setBufferWithRelease(ASurfaceTransaction* transaction,
+                                                  ASurfaceControl* surface_control,
+                                                  AHardwareBuffer* buffer, int32_t acquire_fence_fd,
+                                                  void* context,
+                                                  ASurfaceTransaction_OnBufferRelease func);
+    void ASurfaceTransaction_setVisibility(ASurfaceTransaction* transaction,
+                                           ASurfaceControl* surface_control,
+                                           enum ASurfaceTransactionVisibility visibility);
+    void ASurfaceTransaction_setZOrder(ASurfaceTransaction* transaction,
+                                       ASurfaceControl* surface_control, int32_t z_order);
     void ASurfaceTransaction_apply(ASurfaceTransaction* transaction);
     void ASurfaceTransaction_delete(ASurfaceTransaction* transaction);
 
@@ -52,6 +63,9 @@ private:
     pASurfaceControl_release ASurfaceControl_release_ = nullptr;
     pASurfaceTransaction_create ASurfaceTransaction_create_ = nullptr;
     pASurfaceTransaction_setBuffer ASurfaceTransaction_setBuffer_ = nullptr;
+    pASurfaceTransaction_setBufferWithRelease ASurfaceTransaction_setBufferWithRelease_ = nullptr;
+    pASurfaceTransaction_setVisibility ASurfaceTransaction_setVisibility_ = nullptr;
+    pASurfaceTransaction_setZOrder ASurfaceTransaction_setZOrder_ = nullptr;
     pASurfaceTransaction_apply ASurfaceTransaction_apply_ = nullptr;
     pASurfaceTransaction_delete ASurfaceTransaction_delete_ = nullptr;
 };

@@ -25,6 +25,11 @@ typedef struct ASurfaceTransaction ASurfaceTransaction;
 typedef struct ANativeWindow ANativeWindow;
 typedef struct AHardwareBuffer AHardwareBuffer;
 
+enum ASurfaceTransactionVisibility : int8_t {
+    ASURFACE_TRANSACTION_VISIBILITY_HIDE = 0,
+    ASURFACE_TRANSACTION_VISIBILITY_SHOW = 1,
+};
+
 using pASurfaceControl_createFromWindow = ASurfaceControl* (*)(ANativeWindow * window,
                                                                const char* debug_name);
 
@@ -32,9 +37,23 @@ using pASurfaceControl_release = void (*)(ASurfaceControl* surface_control);
 
 using pASurfaceTransaction_create = ASurfaceTransaction* (*)(void);
 
+using ASurfaceTransaction_OnBufferRelease = void (*)(void* context, int release_fence_fd);
+
 using pASurfaceTransaction_setBuffer = void (*)(ASurfaceTransaction* transaction,
                                                 ASurfaceControl* surface_control,
                                                 AHardwareBuffer* buffer, int32_t acquire_fence_fd);
+
+using pASurfaceTransaction_setBufferWithRelease =
+        void (*)(ASurfaceTransaction* transaction, ASurfaceControl* surface_control,
+                 AHardwareBuffer* buffer, int32_t acquire_fence_fd, void* context,
+                 ASurfaceTransaction_OnBufferRelease func);
+
+using pASurfaceTransaction_setVisibility = void (*)(ASurfaceTransaction* transaction,
+                                                    ASurfaceControl* surface_control,
+                                                    enum ASurfaceTransactionVisibility visibility);
+
+using pASurfaceTransaction_setZOrder = void (*)(ASurfaceTransaction* transaction,
+                                                ASurfaceControl* surface_control, int32_t z_order);
 
 using pASurfaceTransaction_apply = void (*)(ASurfaceTransaction* transaction);
 
